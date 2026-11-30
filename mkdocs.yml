@@ -11,6 +11,7 @@ nav:
   - Home: index.md
   - Architecture: architecture.md
   - File storage deploy: file-storage-deploy.md
+  - Cloudflare R2: r2-deploy.md
   - Manual deploy: manual-deploy.md
   - Manual secrets: manual-secrets.md
 

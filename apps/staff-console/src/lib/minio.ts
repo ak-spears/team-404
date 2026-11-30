@@ -54,6 +54,7 @@ function getClient(): Client {
     ...publicEndpoint(config),
     accessKey: config.MINIO_ACCESS_KEY,
     secretKey: config.MINIO_SECRET_KEY,
+    region: config.MINIO_REGION,
   });
   return cachedClient;
 }
