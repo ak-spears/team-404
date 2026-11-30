@@ -33,7 +33,7 @@ export default async function MyOrdersPage({ searchParams }: PageProps) {
     path: '/api/orders',
     role,
     userId,
-    searchParams: { mine: 'true' },
+    searchParams: { mine: 'true', customerOrders: 'true' },
   });
   const loaded = result.status === 200 && Array.isArray(result.body);
   const orders = loaded ? sortOrders(result.body) : [];

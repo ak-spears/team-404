@@ -97,6 +97,10 @@ export const orderListQuerySchema = z.object({
     .enum(['true', 'false'])
     .optional()
     .transform((v) => (v === undefined ? undefined : v === 'true')),
+  customerOrders: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v === 'true')),
   assignedTo: z.coerce.number().int().positive().optional(),
 });
 

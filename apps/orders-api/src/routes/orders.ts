@@ -718,7 +718,16 @@ export function registerOrdersRoutes(app: FastifyInstance, options: OrdersRoutes
       let filterUserId: number | undefined;
       let filterAssignedTo: number | undefined;
 
-      if (parsed.data.mine) {
+      if (parsed.data.customerOrders) {
+        // Storefront order history is based on the current user's customer identity, even if
+        // that same account also has staff permissions. Keep it distinct from staff's `mine`
+        // view, which means orders assigned to them.
+        const parsedUserId = parseUserId(userId);
+        if (parsedUserId === undefined || !role) {
+          return reply.code(200).send([]);
+        }
+        filterUserId = parsedUserId;
+      } else if (parsed.data.mine) {
         const parsedUserId = parseUserId(userId);
 
         if (parsedUserId === undefined) {

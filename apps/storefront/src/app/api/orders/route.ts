@@ -86,7 +86,7 @@ export async function GET(): Promise<NextResponse> {
     path: '/api/orders',
     role: user.role,
     userId: user.userId,
-    searchParams: { mine: 'true' },
+    searchParams: { mine: 'true', customerOrders: 'true' },
   });
 
   console.log('GET /api/orders: request completed', {
