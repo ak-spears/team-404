@@ -34,6 +34,7 @@ const envSchema = z.object({
   MINIO_ACCESS_KEY: z.string().default('minioadmin'),
   MINIO_SECRET_KEY: z.string().default('minioadmin'),
   MINIO_BUCKET: z.string().default('order-files'),
+  MINIO_REGION: z.string().default('us-east-1'),
   MINIO_PUBLIC_ENDPOINT: z.string().optional(),
   MINIO_PUBLIC_PORT: z.coerce.number().int().optional(),
   MINIO_PUBLIC_USE_SSL: z

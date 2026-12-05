@@ -18,10 +18,18 @@ const envSchema = z.object({
         : 'http://localhost:3001',
     ),
   INTERNAL_API_KEY: z.string().min(1, 'INTERNAL_API_KEY is required'),
+  // Demo admin gate. Override both with private deployment environment variables before
+  // using this outside the capstone/demo environment.
+  ADMIN_USERNAME: z.string().default('admin'),
+  ADMIN_PASSWORD: z.string().default('adminpass123'),
   // Signs the session cookie (see lib/session.ts). Unique to this app -- never shared with
   // storefront, so a leaked secret for one app can't forge sessions for the other.
   SESSION_SECRET: z.string().min(1, 'SESSION_SECRET is required'),
   GOOGLE_CLIENT_ID: z.string().min(1, 'GOOGLE_CLIENT_ID is required'),
+  AUTH0_DOMAIN: z.string().min(1, 'AUTH0_DOMAIN is required'),
+  AUTH0_CLIENT_ID: z.string().min(1, 'AUTH0_CLIENT_ID is required'),
+  AUTH0_CLIENT_SECRET: z.string().min(1, 'AUTH0_CLIENT_SECRET is required'),
+  AUTH0_SECRET: z.string().min(1, 'AUTH0_SECRET is required'),
   // Bare origin (no /staff) -- BASE_PATH is added by hand when building the OAuth redirect URI,
   // same as everywhere else in this app that has to prefix a URL manually (see lib/base-path.ts).
   APP_BASE_URL: z.string().min(1, 'APP_BASE_URL is required'),
@@ -40,6 +48,7 @@ const envSchema = z.object({
   MINIO_ACCESS_KEY: z.string().default('minioadmin'),
   MINIO_SECRET_KEY: z.string().default('minioadmin'),
   MINIO_BUCKET: z.string().default('order-files'),
+  MINIO_REGION: z.string().default('us-east-1'),
   // A presigned URL is signed for the host the STAFF BROWSER will request, not the address
   // staff-console reaches MinIO on: SigV4 covers the Host header, so a link signed for
   // 127.0.0.1 cannot be rewritten to the public hostname afterwards -- the signature breaks.

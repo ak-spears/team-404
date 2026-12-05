@@ -22,6 +22,7 @@ export function getStorageClient(config: Config): Client {
     useSSL: config.MINIO_USE_SSL,
     accessKey: config.MINIO_ACCESS_KEY,
     secretKey: config.MINIO_SECRET_KEY,
+    region: config.MINIO_REGION,
   });
   return cachedClient;
 }

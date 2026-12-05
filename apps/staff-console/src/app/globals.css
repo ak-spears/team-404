@@ -1522,7 +1522,38 @@ main .kanban-column h2 {
 }
 
 .admin-confirmation form {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 360px;
+  margin: 1rem 0 0;
+}
+
+.admin-confirmation form label {
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.admin-confirmation form input {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.admin-confirmation form button {
+  justify-self: start;
+  margin-top: 0.3rem;
+}
+
+.admin-login-error {
   margin: 0;
+  color: var(--crimson);
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .admin-confirmation .admin-demo-note {
@@ -1869,5 +1900,64 @@ main .kanban-column h2 {
 @media (max-width: 640px) {
   .time-clock .admin-metrics {
     grid-template-columns: 1fr;
+  }
+}
+
+/* -------------------- Phones --------------------
+   Phone-only fixes. Everything here sits behind this breakpoint, so desktop and tablet
+   layouts are untouched. */
+
+@media (max-width: 640px) {
+  /* Queue rows: id and status on top, title below, then meter and assignee. A long staff
+     username no longer pushes the badge off the card. */
+  .order-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'id badge' 'main main' 'meter assignee';
+    gap: 0.45rem 1rem;
+  }
+
+  .order-row-assignee {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Board: drag and drop doesn't work on touch, so cards move with their "Move to..." select.
+     Swiping between lanes settles on one column at a time. */
+  .kanban {
+    scroll-snap-type: x proximity;
+  }
+
+  .kanban-column {
+    scroll-snap-align: start;
+  }
+
+  .kanban-card-head select {
+    max-width: 60%;
+  }
+
+  th,
+  td {
+    padding: 0.7rem 0.75rem;
+  }
+
+  .card,
+  main > form,
+  main > dl {
+    padding: 1.1rem;
+  }
+
+  .auth-card {
+    padding: 1.5rem 1.25rem;
+  }
+
+  main > .auth-card:first-child {
+    margin-top: 1.5rem;
+  }
+
+  .admin-masthead,
+  .admin-confirmation {
+    padding: 1.1rem;
   }
 }

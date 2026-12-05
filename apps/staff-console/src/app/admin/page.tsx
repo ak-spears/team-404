@@ -3,21 +3,47 @@ import Link from 'next/link';
 import { BASE_PATH } from '../../lib/base-path';
 import { getStaffSession, hasAdminSession } from '../../lib/session';
 
-export default async function AdminPage() {
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   const session = await getStaffSession();
   if (!session) redirect('/login?next=/admin');
 
   if (!(await hasAdminSession())) {
+    const { error } = await searchParams;
     return (
       <section className="admin-confirmation">
         <p className="admin-eyebrow">Crimson Copies · Administration</p>
-        <h1>Are You an Admin?</h1>
+        <h1>Admin sign in</h1>
+        <p>Enter your administrator credentials to continue.</p>
         <form action={`${BASE_PATH}/api/admin/login`} method="post">
-          <button type="submit">Yes, continue</button>
+          <label htmlFor="admin-username">Username</label>
+          <input
+            id="admin-username"
+            name="username"
+            type="text"
+            autoComplete="username"
+            required
+          />
+          <label htmlFor="admin-password">Password</label>
+          <input
+            id="admin-password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+          />
+          {error === 'invalid' && (
+            <p className="admin-login-error" role="alert">
+              Incorrect username or password.
+            </p>
+          )}
+          <button type="submit">Sign in</button>
         </form>
         <p className="admin-demo-note" role="note">
-          Demo purposes only: this confirmation is not real admin authentication. Replace it with
-          dedicated admin roles before production.
+          Admin credentials are configured on the server.
         </p>
       </section>
     );
@@ -30,9 +56,7 @@ export default async function AdminPage() {
         <h1>Admin Home</h1>
         <p>Choose an area to manage the print shop.</p>
       </header>
-      <p className="admin-demo-note" role="note">
-        Demo access only. The current admin confirmation is not a real authorization system.
-      </p>
+      <p className="admin-demo-note" role="note">Admin session expires after four hours.</p>
       <nav className="admin-dashboard" aria-label="Admin tools">
         <Link className="admin-dashboard-option" href="/admin/assignments">
           <span className="admin-option-number">01</span>

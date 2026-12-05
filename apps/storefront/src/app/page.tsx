@@ -54,7 +54,7 @@ console.log('Signed in:', signedIn);
         path: '/api/orders',
         role,
         userId,
-        searchParams: { mine: 'true' },
+        searchParams: { mine: 'true', customerOrders: 'true' },
       });
       const identity = await getDisplayIdentity();
 
