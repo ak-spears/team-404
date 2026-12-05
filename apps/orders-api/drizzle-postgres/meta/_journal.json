@@ -29,6 +29,13 @@
       "when": 1793111146547,
       "tag": "0003_add_customer_order_number",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793646613440,
+      "tag": "0004_add_time_entries",
+      "breakpoints": true
     }
   ]
 }

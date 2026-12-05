@@ -1,6 +1,7 @@
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import {
   bigint,
+  check,
   integer,
   jsonb,
   pgEnum,
@@ -132,6 +133,29 @@ export const googleIdentities = pgTable('google_identities', {
     .notNull()
     .defaultNow(),
 });
+
+// One row per shift. `clock_out_at` is null while the shift is open. Both timestamps are set by
+// the database clock, never by the browser.
+export const timeEntries = pgTable(
+  'time_entries',
+  {
+    id: bigint('id', { mode: 'number' }).generatedByDefaultAsIdentity().primaryKey(),
+    userId: bigint('user_id', { mode: 'number' })
+      .notNull()
+      .references(() => users.id),
+    clockInAt: timestamp('clock_in_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    clockOutAt: timestamp('clock_out_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    // At most one open shift per staff member, enforced by the database.
+    uniqueIndex('time_entries_one_open_shift_per_user')
+      .on(table.userId)
+      .where(sql`${table.clockOutAt} IS NULL`),
+    check('time_entries_clock_out_after_in', sql`${table.clockOutAt} >= ${table.clockInAt}`),
+  ],
+);
 
 export const googleIdentitiesRelations = relations(googleIdentities, ({ one }) => ({
   user: one(users, { fields: [googleIdentities.userId], references: [users.id] }),

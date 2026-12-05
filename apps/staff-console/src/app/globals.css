@@ -1818,3 +1818,56 @@ main .kanban-column h2 {
     transition: none;
   }
 }
+
+/* --- Time Clock (/time-clock) --- */
+.time-clock {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.time-clock .admin-metrics {
+  margin: 0;
+}
+
+.time-clock-punch {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.time-clock-state {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.time-clock-timer {
+  margin: 0;
+  color: var(--crimson);
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-clock-days {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.time-clock-days li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .time-clock .admin-metrics {
+    grid-template-columns: 1fr;
+  }
+}
