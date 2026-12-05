@@ -36,6 +36,13 @@
       "when": 1795032000000,
       "tag": "0004_add_stripe_customer_id",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796499930293,
+      "tag": "0005_add_time_entries",
+      "breakpoints": true
     }
   ]
 }
