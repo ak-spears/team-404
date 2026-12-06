@@ -1,6 +1,7 @@
 import { relations, sql } from 'drizzle-orm';
 import {
   bigint,
+  boolean,
   check,
   integer,
   jsonb,
@@ -153,7 +154,17 @@ export const timeEntries = pgTable(
   ],
 );
 
-export const googleIdentitiesRelations = relations(googleIdentities, ({ one }) => ({
+// Stock status per orderable service. No row means in stock: rows appear the first time staff
+// toggle a service, so existing and future service types default to orderable without a seed.
+export const serviceAvailability = pgTable('service_availability', {
+  serviceType: serviceTypeEnum('service_type').primaryKey(),
+  inStock: boolean('in_stock').notNull().default(true),
+  note: varchar('note', { length: 120 }),
+  updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  updatedBy: bigint('updated_by', { mode: 'number' }).references(() => users.id),
+});
+
+export const googleIdentitiesRelations =relations(googleIdentities, ({ one }) => ({
   user: one(users, { fields: [googleIdentities.userId], references: [users.id] }),
 }));
 

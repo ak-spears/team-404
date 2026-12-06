@@ -1,4 +1,4 @@
-import type { Order } from '@crimson-copies/shared';
+import type { Order, ServiceAvailabilityMap } from '@crimson-copies/shared';
 import { sortOrders, summarizeOrders } from '../lib/orders';
 import { OrderRow } from './OrderRow';
 import { PhotoCredit } from './PhotoCredit';
@@ -10,9 +10,10 @@ const RECENT_LIMIT = 5;
 interface CustomerHomeProps {
   name: string;
   orders: Order[];
+  availability: ServiceAvailabilityMap;
 }
 
-export function CustomerHome({ name, orders }: CustomerHomeProps) {
+export function CustomerHome({ name, orders, availability }: CustomerHomeProps) {
   const recent = sortOrders(orders).slice(0, RECENT_LIMIT);
 
   return (
@@ -63,6 +64,7 @@ export function CustomerHome({ name, orders }: CustomerHomeProps) {
         title="Order Something New"
         lead="Upload your files with the order — no more emailing them back and forth."
         signedIn
+        availability={availability}
       />
 
       <PhotoCredit

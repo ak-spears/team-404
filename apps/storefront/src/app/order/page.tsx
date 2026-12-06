@@ -1,6 +1,7 @@
 import { SERVICE_TYPES, type ServiceType } from '@crimson-copies/shared';
 import { OrderForm } from '../../components/OrderForm';
 import { PageBand } from '../../components/PageBand';
+import { getServiceAvailability } from '../../lib/availability';
 import { getDisplayIdentity } from '../../lib/display-identity';
 
 export const dynamic = 'force-dynamic';
@@ -17,6 +18,7 @@ const isServiceType = (value: unknown): value is ServiceType =>
 export default async function OrderPage({ searchParams }: PageProps) {
   const { service } = await searchParams;
   const identity = await getDisplayIdentity();
+  const availability = await getServiceAvailability();
   // Disabled after the spring redesign dropped the seasonal promo banner -- kept here in case
   // marketing wants it back for finals week.
   const SHOW_PROMO_BANNER = false;
@@ -33,6 +35,7 @@ export default async function OrderPage({ searchParams }: PageProps) {
       )}
       <OrderForm
         initialService={isServiceType(service) ? service : undefined}
+        availability={availability}
         defaultName={identity?.fullName ?? ''}
         defaultEmail={identity?.email.includes('@') ? identity.email : ''}
       />

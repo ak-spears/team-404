@@ -2,6 +2,8 @@ export interface Choice<T extends string> {
   value: T;
   title: string;
   meta?: string;
+  /** Shown but not selectable (e.g. an out-of-stock service). */
+  disabled?: boolean;
 }
 
 interface ChoiceGroupProps<T extends string> {
@@ -24,11 +26,15 @@ export function ChoiceGroup<T extends string>({
   return (
     <div className={`choice-group choice-group--${variant}`}>
       {choices.map((choice) => (
-        <label key={choice.value} className="choice">
+        <label
+          key={choice.value}
+          className={choice.disabled ? 'choice choice--disabled' : 'choice'}
+        >
           <input
             type="radio"
             name={name}
             value={choice.value}
+            disabled={choice.disabled}
             checked={choice.value === value}
             onChange={() => onChange(choice.value)}
           />
