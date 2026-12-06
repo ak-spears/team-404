@@ -5,6 +5,7 @@ import {
   orderCreateInputSchema,
   orderListQuerySchema,
   orderStatusUpdateInputSchema,
+  SERVICE_TITLES,
   type Order,
   type OrderListQuery,
 } from '@crimson-copies/shared';
@@ -18,6 +19,7 @@ import {
   type OrdersRepository,
   type OrderWithCustomer,
 } from '../repositories/orders-repository.js';
+import type { ServiceAvailabilityRepository } from '../repositories/service-availability-repository.postgres.js';
 
 function toOrderDto(record: OrderRecord): Order {
   return {
@@ -216,6 +218,11 @@ function errorCode(err: unknown): string | undefined {
 export interface OrdersRoutesOptions {
   repository: OrdersRepository;
   config: Config;
+  /**
+   * Stock lookup for order creation. Optional only so the legacy MySQL app.ts still compiles;
+   * app.postgres.ts always passes it.
+   */
+  availability?: Pick<ServiceAvailabilityRepository, 'get'>;
 }
 
 /**
@@ -258,6 +265,30 @@ export function registerOrdersRoutes(app: FastifyInstance, options: OrdersRoutes
     const parsed = orderCreateInputSchema.safeParse(request.body);
     if (!parsed.success) {
       return reply.code(400).send({ error: 'validation_failed', issues: parsed.error.issues });
+    }
+
+    // Enforced here, not just in the storefront UI, so a hand-crafted request can't order an
+    // out-of-stock service either. Fails open, like the storefront: if the lookup itself breaks
+    // (e.g. the service_availability migration hasn't been applied yet), the order goes through
+    // rather than every order failing with a 503.
+    if (options.availability) {
+      let stock: Awaited<ReturnType<typeof options.availability.get>> | null = null;
+      try {
+        stock = await options.availability.get(parsed.data.serviceType);
+      } catch (err) {
+        console.warn('availability check failed -- allowing order', {
+          serviceType: parsed.data.serviceType,
+          err,
+        });
+      }
+      if (stock && !stock.inStock) {
+        const title = SERVICE_TITLES[parsed.data.serviceType];
+        return reply.code(409).send({
+          error: 'service_out_of_stock',
+          serviceType: parsed.data.serviceType,
+          message: `${title} is currently out of stock.${stock.note ? ` ${stock.note}` : ''}`,
+        });
+      }
     }
 
     // X-User-Id (set by the BFF only after it verified a local session) links this order to a

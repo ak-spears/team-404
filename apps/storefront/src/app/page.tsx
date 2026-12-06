@@ -7,6 +7,7 @@ import { ServicesSection } from '../components/ServicesSection';
 import { SignInErrorPopup } from '../components/SignInErrorPopup';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { auth0 } from '../lib/auth0';
+import { getServiceAvailability } from '../lib/availability';
 import { loadConfig } from '../lib/config';
 import { getAuthenticatedUser } from '../lib/customer-identity';
 import { getDisplayIdentity } from '../lib/display-identity';
@@ -57,6 +58,7 @@ console.log('Signed in:', signedIn);
         searchParams: { mine: 'true', customerOrders: 'true' },
       });
       const identity = await getDisplayIdentity();
+      const availability = await getServiceAvailability();
 
       console.log('Authenticated identity:', identity);
 
@@ -65,6 +67,7 @@ console.log('Signed in:', signedIn);
         <CustomerHome
           name={identity?.name ?? 'there'}
           orders={Array.isArray(result.body) ? result.body : []}
+          availability={availability}
         />
       );
     }
@@ -77,6 +80,7 @@ console.log('Signed in:', signedIn);
     getHomePageErrorMessage(error) ||
     (flashError === 'ua-email-required' ? getHomePageErrorMessage('ua-email-required') : null);
   const { STAFF_CONSOLE_URL } = loadConfig();
+  const availability = await getServiceAvailability();
 
   return (
     <>
@@ -128,6 +132,7 @@ console.log('Signed in:', signedIn);
             : 'Sign in to place an order and keep track of your print jobs.'
         }
         signedIn={signedIn}
+        availability={availability}
       />
 
       <PhotoCredit

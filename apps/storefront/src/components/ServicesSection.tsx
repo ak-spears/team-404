@@ -1,4 +1,9 @@
-import { PRICING_TABLE_CENTS, SERVICE_TYPES, type ServiceType } from '@crimson-copies/shared';
+import {
+  PRICING_TABLE_CENTS,
+  SERVICE_TYPES,
+  type ServiceAvailabilityMap,
+  type ServiceType,
+} from '@crimson-copies/shared';
 import { formatPrice, SERVICE_DETAILS } from '../lib/services';
 import { ServiceCard } from './ServiceCard';
 
@@ -6,11 +11,12 @@ interface ServicesSectionProps {
   title: string;
   lead: string;
   signedIn: boolean;
+  availability: ServiceAvailabilityMap;
   id?: string;
 }
 
 /** Services & prices grid shared by the public home page and the customer home. */
-export function ServicesSection({ title, lead, signedIn, id }: ServicesSectionProps) {
+export function ServicesSection({ title, lead, signedIn, availability, id }: ServicesSectionProps) {
   // Signed in, each card opens the order form with its service already picked.
   const orderHref = (type: ServiceType) => (signedIn ? `/order?service=${type}` : '/auth/login');
   // Quoted services (no static price) lead with the wide featured card.
@@ -29,6 +35,8 @@ export function ServicesSection({ title, lead, signedIn, id }: ServicesSectionPr
         href={orderHref(type)}
         cta={cta}
         featured={featured}
+        outOfStock={!availability[type].inStock}
+        stockNote={availability[type].note}
       />
     );
   };
