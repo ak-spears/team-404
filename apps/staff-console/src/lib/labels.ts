@@ -1,13 +1,7 @@
-import type { Order, OrderStatus, PaymentMethod, ServiceType } from '@crimson-copies/shared';
+import type { Order, OrderStatus, PaymentMethod } from '@crimson-copies/shared';
 
-/** Display names -- same wording the storefront shows customers. */
-export const SERVICE_TITLES: Record<ServiceType, string> = {
-  department_job: 'Department Job',
-  poster: 'Poster',
-  resume_portfolio: 'Resume & Portfolio',
-  class_assignment: 'Class Assignment',
-  personal_printing: 'Personal Printing',
-};
+/** Display names -- now defined in shared so orders-api's stock errors use the same wording. */
+export { SERVICE_TITLES } from '@crimson-copies/shared';
 
 export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   bama_cash: 'Bama Cash',

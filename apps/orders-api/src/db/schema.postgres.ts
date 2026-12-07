@@ -1,6 +1,8 @@
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import {
   bigint,
+  boolean,
+  check,
   integer,
   jsonb,
   pgEnum,
@@ -129,7 +131,40 @@ export const googleIdentities = pgTable('google_identities', {
   createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
 });
 
-export const googleIdentitiesRelations = relations(googleIdentities, ({ one }) => ({
+// One row per shift. `clock_out_at` is null while the shift is open. Both timestamps are set by
+// the database clock, never by the browser.
+export const timeEntries = pgTable(
+  'time_entries',
+  {
+    id: bigint('id', { mode: 'number' }).generatedByDefaultAsIdentity().primaryKey(),
+    userId: bigint('user_id', { mode: 'number' })
+      .notNull()
+      .references(() => users.id),
+    clockInAt: timestamp('clock_in_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    clockOutAt: timestamp('clock_out_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    // At most one open shift per staff member, enforced by the database.
+    uniqueIndex('time_entries_one_open_shift_per_user')
+      .on(table.userId)
+      .where(sql`${table.clockOutAt} IS NULL`),
+    check('time_entries_clock_out_after_in', sql`${table.clockOutAt} >= ${table.clockInAt}`),
+  ],
+);
+
+// Stock status per orderable service. No row means in stock: rows appear the first time staff
+// toggle a service, so existing and future service types default to orderable without a seed.
+export const serviceAvailability = pgTable('service_availability', {
+  serviceType: serviceTypeEnum('service_type').primaryKey(),
+  inStock: boolean('in_stock').notNull().default(true),
+  note: varchar('note', { length: 120 }),
+  updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  updatedBy: bigint('updated_by', { mode: 'number' }).references(() => users.id),
+});
+
+export const googleIdentitiesRelations =relations(googleIdentities, ({ one }) => ({
   user: one(users, { fields: [googleIdentities.userId], references: [users.id] }),
 }));
 

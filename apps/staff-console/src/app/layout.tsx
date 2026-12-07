@@ -44,6 +44,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <NavLink href="/">Queue</NavLink>
                 <NavLink href="/board">Board</NavLink>
                 <NavLink href="/my-workload">My work</NavLink>
+                <NavLink href="/time-clock">Time Clock</NavLink>
+                <NavLink href="/availability">Availability</NavLink>
                 <NavLink href="/admin">Admin</NavLink>
               </>
             )}

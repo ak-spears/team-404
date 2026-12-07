@@ -2390,3 +2390,60 @@ dd {
     padding-inline: 0.45rem;
   }
 }
+
+/* Service availability (Story #117) */
+.service-card--out,
+.service-card--out:hover {
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+  border-color: var(--border);
+}
+
+.service-card--out .service-head,
+.service-card--out .service-blurb {
+  opacity: 0.6;
+}
+
+.service-stock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: auto 0 0;
+}
+
+.stock-badge {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--error-border);
+  border-radius: 999px;
+  background: var(--error-bg);
+  color: var(--error-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.service-stock-note {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.choice--disabled,
+.choice--disabled:hover {
+  cursor: not-allowed;
+  opacity: 0.55;
+  background: transparent;
+}
+
+.choice--disabled .choice-meta {
+  color: var(--error-text);
+}
+
+.notice {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--crimson);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+}

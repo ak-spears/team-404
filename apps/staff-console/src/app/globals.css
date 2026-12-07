@@ -1850,6 +1850,59 @@ main .kanban-column h2 {
   }
 }
 
+/* --- Time Clock (/time-clock) --- */
+.time-clock {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.time-clock .admin-metrics {
+  margin: 0;
+}
+
+.time-clock-punch {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.time-clock-state {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.time-clock-timer {
+  margin: 0;
+  color: var(--crimson);
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-clock-days {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.time-clock-days li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .time-clock .admin-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* -------------------- Phones --------------------
    Phone-only fixes. Everything here sits behind this breakpoint, so desktop and tablet
    layouts are untouched. */
@@ -1907,4 +1960,80 @@ main .kanban-column h2 {
   .admin-confirmation {
     padding: 1.1rem;
   }
+}
+
+/* Service availability (Story #117) */
+.availability-list {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.availability-row {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--success-border);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+
+.availability-row--out {
+  border-left-color: var(--crimson);
+}
+
+.availability-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.availability-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.availability-pill {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--success-border);
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.availability-pill--out {
+  border-color: var(--error-border);
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+.availability-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.availability-note {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 32rem;
+}
+
+.availability-note input {
+  width: 100%;
+}
+
+.availability-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
 }

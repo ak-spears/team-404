@@ -88,6 +88,16 @@ export default async function AdminPage({
             Manage staff <span aria-hidden="true">→</span>
           </span>
         </Link>
+        <Link className="admin-dashboard-option" href="/availability">
+          <span className="admin-option-number">04</span>
+          <span className="admin-option-title">Service Availability</span>
+          <span className="admin-option-description">
+            Mark services in or out of stock, with a note customers see.
+          </span>
+          <span className="admin-option-action">
+            Manage availability <span aria-hidden="true">→</span>
+          </span>
+        </Link>
       </nav>
     </>
   );

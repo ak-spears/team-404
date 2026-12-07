@@ -10,6 +10,7 @@ import {
   PRICING_TABLE_CENTS,
   SERVICE_TYPES,
   type PaymentMethod,
+  type ServiceAvailabilityMap,
   type ServiceType,
 } from '@crimson-copies/shared';
 import { MAX_UPLOAD_BYTES, uploadErrorMessage, uploadOrderFile } from '../lib/order-files';
@@ -62,17 +63,35 @@ function describeCard(card: SavedCardSummary): string {
 }
 
 // Fixed-price services first; quoted ones (department jobs) last.
-const SERVICE_CHOICES = [...SERVICE_TYPES]
-  .sort((a, b) => Number(PRICING_TABLE_CENTS[a] === null) - Number(PRICING_TABLE_CENTS[b] === null))
-  .map((type) => {
+const SORTED_SERVICE_TYPES = [...SERVICE_TYPES].sort(
+  (a, b) => Number(PRICING_TABLE_CENTS[a] === null) - Number(PRICING_TABLE_CENTS[b] === null),
+);
+
+/** Out-of-stock services stay listed (so customers know why) but can't be picked. */
+function serviceChoices(availability: ServiceAvailabilityMap) {
+  return SORTED_SERVICE_TYPES.map((type) => {
     const cents = PRICING_TABLE_CENTS[type];
+    const { inStock, note } = availability[type];
+    const price =
+      cents === null ? 'Quoted per job' : `${formatPrice(cents)} ${SERVICE_DETAILS[type].unit}`;
     return {
       value: type,
       title: SERVICE_DETAILS[type].title,
-      meta:
-        cents === null ? 'Quoted per job' : `${formatPrice(cents)} ${SERVICE_DETAILS[type].unit}`,
+      meta: inStock ? price : `Out of stock${note ? ` · ${note}` : ''}`,
+      disabled: !inStock,
     };
   });
+}
+
+/** The requested (or default) service if it's orderable, else the first one that is. */
+function pickInitialService(
+  requested: ServiceType | undefined,
+  availability: ServiceAvailabilityMap,
+): ServiceType {
+  const preferred = requested ?? SERVICE_TYPES[0];
+  if (availability[preferred].inStock) return preferred;
+  return SORTED_SERVICE_TYPES.find((type) => availability[type].inStock) ?? preferred;
+}
 
 const PAYMENT_CHOICES = PAYMENT_METHODS.map((method) => ({
   value: method,
@@ -81,25 +100,42 @@ const PAYMENT_CHOICES = PAYMENT_METHODS.map((method) => ({
 
 interface OrderFormProps {
   initialService?: ServiceType;
+  availability: ServiceAvailabilityMap;
   defaultName?: string;
   defaultEmail?: string;
 }
 
 /** The order form. Submits to the storefront's own BFF route. */
-export function OrderForm({ initialService, defaultName = '', defaultEmail = '' }: OrderFormProps) {
+export function OrderForm({
+  initialService,
+  availability,
+  defaultName = '',
+  defaultEmail = '',
+}: OrderFormProps) {
   return (
     <OrderFormInner
       initialService={initialService}
+      availability={availability}
       defaultName={defaultName}
       defaultEmail={defaultEmail}
     />
   );
 }
 
-function OrderFormInner({ initialService, defaultName = '', defaultEmail = '' }: OrderFormProps) {
+function OrderFormInner({
+  initialService,
+  availability,
+  defaultName = '',
+  defaultEmail = '',
+}: OrderFormProps) {
   const router = useRouter();
 
-  const [serviceType, setServiceType] = useState<ServiceType>(initialService ?? SERVICE_TYPES[0]);
+  const [serviceType, setServiceType] = useState<ServiceType>(() =>
+    pickInitialService(initialService, availability),
+  );
+  const serviceOrderable = availability[serviceType].inStock;
+  const requestedUnavailable =
+    initialService !== undefined && !availability[initialService].inStock;
   const [quantity, setQuantity] = useState(1);
   const [specNotes, setSpecNotes] = useState('');
   const [customerName, setCustomerName] = useState(defaultName);
@@ -267,8 +303,18 @@ function OrderFormInner({ initialService, defaultName = '', defaultEmail = '' }:
           typeof body.error === 'string'
             ? body.error.replaceAll('_', ' ')
             : null;
+        // orders-api's 409 for an out-of-stock service carries a ready-to-show message.
+        const serverMessage =
+          typeof body === 'object' &&
+          body !== null &&
+          'message' in body &&
+          typeof body.message === 'string'
+            ? body.message
+            : null;
         setError(
-          serverError
+          serverMessage
+            ? `${serverMessage} Please choose another service.`
+            : serverError
             ? `Order failed: ${serverError}. Please try again.`
             : 'Could not submit your order. Please check the form and try again.',
         );
@@ -361,9 +407,16 @@ function OrderFormInner({ initialService, defaultName = '', defaultEmail = '' }:
       <form className="order-form" onSubmit={handleSubmit}>
         <div className="order-steps">
           <FormStep step={1} title="What Are We Printing?">
+            {requestedUnavailable && (
+              <p className="notice" role="status">
+                {SERVICE_DETAILS[initialService].title} is out of stock right now
+                {availability[initialService].note ? ` (${availability[initialService].note})` : ''}
+                . Pick another service, or check back later.
+              </p>
+            )}
             <ChoiceGroup
               name="serviceType"
-              choices={SERVICE_CHOICES}
+              choices={serviceChoices(availability)}
               value={serviceType}
               onChange={setServiceType}
             />
@@ -507,12 +560,17 @@ function OrderFormInner({ initialService, defaultName = '', defaultEmail = '' }:
           {totalCents === null && (
             <p className="summary-note">Staff will price this job individually.</p>
           )}
+          {!serviceOrderable && (
+            <p className="error" role="alert">
+              Every service is out of stock right now. Please check back later.
+            </p>
+          )}
           {error && (
             <p className="error" role="alert">
               {error}
             </p>
           )}
-          <button type="submit" disabled={submitting}>
+          <button type="submit" disabled={submitting || !serviceOrderable}>
             {submitting ? 'Placing order…' : 'Place order'}
           </button>
           <p className="summary-note">You can add more files after ordering.</p>

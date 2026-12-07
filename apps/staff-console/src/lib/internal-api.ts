@@ -3,7 +3,7 @@ import { loadConfig } from "./config";
 export type InternalRole = "customer" | "staff";
 
 export interface InternalFetchOptions {
-  method: "GET" | "POST" | "PATCH";
+  method: "GET" | "POST" | "PATCH" | "PUT";
   path: string;
   // Omitted for the pre-login credential check, where there's no session yet to derive a role
   // from.
